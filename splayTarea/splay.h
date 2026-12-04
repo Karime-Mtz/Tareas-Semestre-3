@@ -1,6 +1,6 @@
 /*
- *  Created on: 09/11/2026
- *  Author: Karime Martínez
+ *  Karime Martínez
+ * 09/11/2026
  */
 
 #ifndef SPLAY_H
@@ -9,6 +9,7 @@
 #include <iostream>
 #include <string>
 #include <sstream>
+
 using namespace std;
 
 template <class T> class SplayTree;
@@ -17,9 +18,9 @@ template <class T>
 class Node {
 private:
 	T value;
-	Node *left, *right, *parent;
+	Node<T> *left, *right, *parent;
 
-	// rotaciones
+    // rotaciones
 	Node<T>* rot_right(Node<T>*);
 	Node<T>* rot_left(Node<T>*);
 
@@ -53,105 +54,94 @@ Node<T>::Node(T val, Node<T> *le, Node<T> *ri, Node<T> *p) {
 		parent = p;
 	}
 
-
 // this es un puntero que apunta al objeto actual de la clase en la que estoy
 template <class T>
 Node<T>* Node<T>::add(T val) {
-	if (val <value) {
+	if (val < value) {
 		if (left != 0) {
 			return left->add(val);
-		} else {
-			// el papá es this porque al crear el hijo nuevo sigo parado en el padre
-			left = new Node<T>(val, 0, 0, this);
-			return left;
 		}
-	} else {
-		if (right != 0) {
-			return right->add(val);
-		} else {
-			right = new Node<T>(val, 0, 0, this);
-			return right;
-		}
+        // el papá es this porque al crear el hijo nuevo sigo parado en el padre
+		left = new Node<T>(val, 0, 0, this);
+		return left;
 	}
+
+	if (right != 0) {
+		return right->add(val);
+	}
+	right = new Node<T>(val, 0, 0, this);
+	return right;
 }
 
 template <class T>
 Node<T>* Node<T>::find(T val) {
 	if (val == value) {
 		return this;
-	} else if (val < value) {
-		if (left != 0)
-			return left->find(val);
-		else
-			return this;
-	} else {
-		if (right != 0)
-			return right->find(val);
-		else
-			return this;
 	}
+	if (val < value) {
+		return (left != 0) ? left->find(val) : this;
+	}
+	return (right != 0) ? right->find(val) : this;
 }
 
 template <class T>
 Node<T>* Node<T>::remove(T val) {
-	Node<T> *old;
-	if (val <value) {
-		if (left != 0) {
-			if (left->value == val) {
-				old = left;
-				if (old->right != 0){
-					old->right->parent = this;
-					left = old->right;
-				} else if (old->left != 0) {
-					old->left->parent = this;
-					left = old->left;
-				} else {
-					left = 0;
-				}
-				delete old;
-				return this;
-			} else{
-				return left->remove(val);
-			}
-		}
-	} else if (val > value) {
-		if (right != 0) {
-			if (right->value == val) {
-				old = right;
-				if (old->right != 0) {
-					old->right->parent = this;
-					right = old->right;
-				} else if (old->left != 0) {
-					old->left->parent = this;
-					right = old->left;
-				} else {
-					right = 0;
-				}
-				delete old;
-				return this;
+	if (val < value && left != 0) {
+		if (left->value == val) {
+			Node<T> *old = left;
+			if (old->right != 0) {
+				old->right->parent = this;
+				left = old->right;
+			} else if (old->left != 0) {
+				old->left->parent = this;
+				left = old->left;
 			} else {
-				return right->remove(val);
+				left = 0;
 			}
+			delete old;
+			return this;
 		}
+		return left->remove(val);
 	}
+
+	if (val > value && right != 0) {
+		if (right->value == val) {
+			Node<T> *old = right;
+			if (old->right != 0) {
+				old->right->parent = this;
+				right = old->right;
+			} else if (old->left != 0) {
+				old->left->parent = this;
+				right = old->left;
+			} else {
+				right = 0;
+			}
+			delete old;
+			return this;
+		}
+		return right->remove(val);
+	}
+
 	return this;
 }
 
-
+// funciones de rotaciones vistas en clase
 template <class T>
 Node<T>* Node<T>::rot_left(Node<T>* x) {
 	Node<T> *y = x->right;
 	x->right = y->left;
-	if (y->left)
+	if (y->left) {
 		y->left->parent = x;
+	}
 	y->left = x;
 	y->parent = x->parent;
 	x->parent = y;
 	if (y->parent) {
-		if (y->parent->left && y->parent->left->value == x->value)
+		if (y->parent->left && y->parent->left->value == x->value) {
 			y->parent->left = y;
-		else
+		} else {
 			y->parent->right = y;
+		}
 	}
 	return y;
 }
@@ -160,16 +150,18 @@ template <class T>
 Node<T>* Node<T>::rot_right(Node<T>* x) {
 	Node<T> *y = x->left;
 	x->left = y->right;
-	if (y->right)
+	if (y->right) {
 		y->right->parent = x;
+	}
 	y->right = x;
 	y->parent = x->parent;
 	x->parent = y;
 	if (y->parent) {
-		if (y->parent->left && y->parent->left->value == x->value)
+		if (y->parent->left && y->parent->left->value == x->value) {
 			y->parent->left = y;
-		else
+		} else {
 			y->parent->right = y;
+		}
 	}
 	return y;
 }
@@ -177,7 +169,6 @@ Node<T>* Node<T>::rot_right(Node<T>* x) {
 template <class T>
 Node<T>* Node<T>::splay(Node<T>* root, Node<T>* x) {
 	while (x->parent != 0) {
-
 		if (x->parent->value == root->value) {
 			if (x->parent->left && x->parent->left->value == x->value) {
 				rot_right(x->parent);
@@ -185,18 +176,16 @@ Node<T>* Node<T>::splay(Node<T>* root, Node<T>* x) {
 				rot_left(x->parent);
 			}
 		} else {
-			Node<T>* p = x->parent;
-			Node<T>* g = p->parent;
-			if (p->left && g->left &&
-				x->value == p->left->value && p->value == g->left->value) {
+			Node<T> *p = x->parent;
+			Node<T> *g = p->parent;
+
+			if (p->left && g->left && x->value == p->left->value && p->value == g->left->value) {
 				rot_right(g);
 				rot_right(p);
-			} else if (p->right && g->right &&
-				x->value == p->right->value && p->value == g->right->value) {
+			} else if (p->right && g->right && x->value == p->right->value && p->value == g->right->value) {
 				rot_left(g);
 				rot_left(p);
-			} else if (p->left && g->right &&
-				x->value == p->left->value && p->value == g->right->value) {
+			} else if (p->left && g->right && x->value == p->left->value && p->value == g->right->value) {
 				rot_right(p);
 				rot_left(g);
 			} else {
@@ -226,7 +215,7 @@ template <class T>
 void Node<T>::preorder(stringstream &aux) const {
 	aux << value;
 	if (left != 0) {
-		aux << " ";
+		aux << " " ;
 		left->preorder(aux);
 	}
 	if (right != 0) {
@@ -255,56 +244,54 @@ SplayTree<T>::SplayTree(){
 }
 
 template <class T>
-string SplayTree<T>::inorder() const {
-	stringstream aux;
-
-	aux << "[";
-	if (root != 0) {
-		root->inorder(aux);
-	}
-	aux << "]";
-	return aux.str();
-}
-
-template <class T>
-string SplayTree<T>::preorder() const {
-	stringstream aux;
-
-	aux << "[";
-	if (root != 0) {
-		root->preorder(aux);
-	}
-	aux << "]";
-	return aux.str();
-}
-
-
-template <class T>
 void SplayTree<T>::add(T val) {
-	if (root != 0) {
-		Node<T>* added =root->add(val);
-		root = root->splay(root, added);
-	} else {
+	if (root == 0) {
 		root = new Node<T>(val);
+		return;
 	}
+	Node<T> *inserted = root->add(val);
+	root = root->splay(root, inserted);
 }
 
 template <class T>
 void SplayTree<T>::remove(T val) {
-	if (root != 0) {
-		Node<T>* eliminado= root->remove(val);
-		root= root->splay(root, eliminado);
+	if (root == 0) {
+		return;
 	}
+	Node<T> *anchor = root->remove(val);
+	root = root->splay(root, anchor);
 }
 
 template <class T>
 bool SplayTree<T>::find(T val) {
-	if (root != 0) {
-		Node<T>* element = root->find(val);
-		root = root->splay(root, element);
-		return (root->value==val);
+	if (root == 0) {
+		return false;
 	}
-	return false;
+	Node<T> *target = root->find(val);
+	root = root->splay(root, target);
+	return (root->value == val);
+}
+
+template <class T>
+string SplayTree<T>::inorder() const {
+	stringstream out;
+	out << "[";
+	if (root != 0) {
+		root->inorder(out);
+	}
+	out << "]";
+	return out.str();
+}
+
+template <class T>
+string SplayTree<T>::preorder() const {
+	stringstream out;
+	out << "[";
+	if (root != 0) {
+		root->preorder(out);
+	}
+	out << "]";
+	return out.str();
 }
 
 #endif
