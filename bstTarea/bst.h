@@ -42,18 +42,17 @@ Node<T>::Node(T val, Node<T> *le, Node <T> *ri) : value(val), left(le), right(ri
 
 template <class T>
 void Node<T>::add(T val){
-    Node<T> *nuevo = new Node<T>(val);
     if (val < value){
         if(left != 0){
             left->add(val);
         }else{
-            left = nuevo;
+            left = new Node<T>(val);
         }
     }else{
         if(right != 0){
             right->add(val);
         }else{
-            right = nuevo;
+            right = new Node<T>(val);
         }
     }
 }
@@ -215,9 +214,7 @@ BST<T>::BST() : root(0) {}
 template<class T>
 void BST<T>::add(T val) {
 	if (root != 0) {
-		if (!root->find(val)) {
-			root->add(val);
-		}
+		root->add(val);
 	} else {
 		root = new Node<T>(val);
 	}
